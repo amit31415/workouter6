@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:layout_marginBottom="4dp"
+    android:background="?android:attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/tvItemExerciseName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="1. בנצ' פרס"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="?android:attr/textColorPrimary"/>
+
+    <TextView
+        android:id="@+id/tvItemExerciseDetails"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="סטים: 3, חזרות: 8-10, משקל: 80 קג, מנוחה: 90 שנ'"
+        android:textSize="16sp"
+        android:layout_marginTop="4dp"
+        android:textColor="?android:attr/textColorSecondary"/>
+
+</LinearLayout>

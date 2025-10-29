@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:gravity="center_vertical">
+
+    <EditText
+        android:id="@+id/etExerciseName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="3"
+        android:hint="שם תרגיל"
+        android:inputType="textCapSentences"
+        android:textSize="14sp"
+        android:background="@drawable/abc_edit_text_material"
+        android:layout_marginEnd="4dp"
+        android:minHeight="48dp" />
+
+    <EditText
+        android:id="@+id/etSets"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="סטים"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:background="@drawable/abc_edit_text_material"
+        android:layout_marginEnd="4dp"
+        android:minHeight="48dp" />
+
+    <EditText
+        android:id="@+id/etReps"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="חזרות"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:background="@drawable/abc_edit_text_material"
+        android:layout_marginEnd="4dp"
+        android:minHeight="48dp" />
+
+    <EditText
+        android:id="@+id/etWeight"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="משקל"
+        android:inputType="numberDecimal"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:background="@drawable/abc_edit_text_material"
+        android:layout_marginEnd="4dp"
+        android:minHeight="48dp" />
+
+    <EditText
+        android:id="@+id/etRestTime"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="מנוחה (ש')"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:background="@drawable/abc_edit_text_material"
+        android:layout_marginEnd="4dp"
+        android:minHeight="48dp" />
+
+    <EditText
+        android:id="@+id/etLegitRestTime"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="לגיטימי (ש')"
+        android:inputType="number"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:background="@drawable/abc_edit_text_material"
+        android:minHeight="48dp" />
+
+</LinearLayout>

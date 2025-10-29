@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_edit_routine_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".EditRoutineActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:theme="@style/Theme.Workouter6.AppBarOverlay">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbarEditRoutine"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/colorPrimary"
+            app:popupTheme="@style/Theme.Workouter6.PopupOverlay"/>
+
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/svDays"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:id="@+id/llDaysContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvRoutineTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="שייך תוכנית אימון לכל יום:"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="16dp"/>
+
+            <LinearLayout android:id="@+id/llSunday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="ראשון:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerSunday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llMonday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="שני:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerMonday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llTuesday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="שלישי:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerTuesday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llWednesday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="רביעי:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerWednesday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llThursday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="חמישי:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerThursday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llFriday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="שישי:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerFriday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/llSaturday" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="8dp" android:gravity="center_vertical">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="שבת:" android:textSize="18sp" android:textStyle="bold"/>
+                <Spinner android:id="@+id/spinnerSaturday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:spinnerMode="dropdown"/>
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="80dp"/>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <Button
+        android:id="@+id/btnSaveRoutine"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="שמור שגרה"
+        android:textSize="18sp"
+        android:layout_gravity="bottom"
+        android:layout_margin="16dp"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
