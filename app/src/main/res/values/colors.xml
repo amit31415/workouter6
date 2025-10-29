@@ -3,4 +3,9 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="purple_500">#FF6200EE</color>
+
+    <!-- צבעי לוח שנה -->
+    <color name="calendar_text_light">#000000</color>
+    <color name="calendar_text_dark">#FFFFFF</color>
+    <color name="calendar_selected">#6200EE</color>
 </resources>

@@ -14,7 +14,7 @@ constraintlayout = "2.1.4"
 room = "2.6.1"
 lifecycle = "2.8.0"
 navigation = "2.7.7"
-materialCalendarview = "2.0.1" # ספריית לוח השנה
+materialCalendarview = "1.6.1" # ספריית לוח השנה
 threeTenAbp = "1.4.6" # ספריית התאריכים
 coreLibraryDesugaring = "2.0.4" # תמיכה ב-Java 8+
 # --- סוף הבדיקה ---

@@ -1,18 +1,17 @@
-package com.example.workouter6 // ודא שזה שם החבילה שלך
+package com.example.workouter6
 
 import android.content.Intent
-import android.graphics.Color // <-- ייבוא חזר
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
-// import android.widget.CalendarView // <-- הסרנו
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-// import androidx.core.content.ContextCompat // <-- הסרנו (עדיין לא משתמשים)
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -20,22 +19,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.workouter6.db.DailyLog
 import com.example.workouter6.db.WorkoutPlan
-
-// ייבואים חזרו
 import com.prolificinteractive.materialcalendarview.MaterialCalendarView
 import com.prolificinteractive.materialcalendarview.CalendarDay
 import com.prolificinteractive.materialcalendarview.DayViewDecorator
 import com.prolificinteractive.materialcalendarview.DayViewFacade
 import com.prolificinteractive.materialcalendarview.spans.DotSpan
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import org.threeten.bp.Instant
-import org.threeten.bp.LocalDate
-import org.threeten.bp.ZoneId
+import java.util.Calendar
 import java.util.HashSet
-
-import java.util.Calendar // עדיין נחוץ
-import java.util.Date // עדיין נחוץ
 
 class MainActivity : AppCompatActivity() {
 
@@ -43,17 +34,18 @@ class MainActivity : AppCompatActivity() {
         MainViewModelFactory(application)
     }
 
-    private lateinit var calendarView: MaterialCalendarView // חזרנו לזה
+    private lateinit var calendarView: MaterialCalendarView
     private lateinit var routineTextView: TextView
     private lateinit var btnStartDefaultWorkout: Button
-    private lateinit var btnGoToRoutine: Button
-    private lateinit var btnGoToPlans: Button
+    private lateinit var btnGoToRoutine: LinearLayout
+    private lateinit var btnGoToPlans: LinearLayout
     private lateinit var btnStartLightMode: Button
+    private lateinit var tvWeekWorkoutsCount: TextView
+    private lateinit var tvStreakCount: TextView
 
     private var routinePlanIdForToday: Int? = null
     private var routinePlanNameForToday: String? = null
     private var allWorkoutPlans: List<WorkoutPlan> = emptyList()
-
     private var isStartupDialogShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,12 +60,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         try {
-            calendarView = findViewById(R.id.calendarViewMaterial) // חזרנו ל-ID החדש
+            calendarView = findViewById(R.id.calendarViewMaterial)
             routineTextView = findViewById(R.id.textViewRoutine)
             btnStartDefaultWorkout = findViewById(R.id.btnStartDefaultWorkout)
             btnGoToRoutine = findViewById(R.id.btnGoToRoutine)
             btnGoToPlans = findViewById(R.id.btnGoToPlans)
             btnStartLightMode = findViewById(R.id.btnStartLightMode)
+            tvWeekWorkoutsCount = findViewById(R.id.tvWeekWorkoutsCount)
+            tvStreakCount = findViewById(R.id.tvStreakCount)
         } catch (e: Exception) {
             Log.e("MainActivity", "Error finding views", e)
             Toast.makeText(this, "שגיאה בחיבור רכיבי המסך", Toast.LENGTH_LONG).show()
@@ -87,26 +81,29 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        // מאזין ל-MaterialCalendarView
         calendarView.setOnDateChangedListener { widget, date, selected ->
-            val localDate = date.date
-            val selectedDateMillis = localDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val calendar = Calendar.getInstance()
+            calendar.set(date.year, date.month - 1, date.day, 0, 0, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+            val selectedDateMillis = calendar.timeInMillis
 
-            val intent = Intent(this, DayDetailActivity::class.java).apply {
-                putExtra("SELECTED_DATE_MILLIS", selectedDateMillis)
-            }
+            val intent = Intent(this, DayDetailActivity::class.java)
+            intent.putExtra("SELECTED_DATE_MILLIS", selectedDateMillis)
             startActivity(intent)
         }
 
         btnStartDefaultWorkout.setOnClickListener {
             showStartWorkoutDialog()
         }
+
         btnGoToRoutine.setOnClickListener {
             startActivity(Intent(this, EditRoutineActivity::class.java))
         }
+
         btnGoToPlans.setOnClickListener {
             startActivity(Intent(this, WorkoutPlansListActivity::class.java))
         }
+
         btnStartLightMode.setOnClickListener {
             val intent = Intent(this, WorkoutExecutionActivity::class.java)
             intent.putExtra("PLAN_ID", -1)
@@ -120,96 +117,140 @@ class MainActivity : AppCompatActivity() {
     private fun listenToRoutineAndPlans() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mainViewModel.allLogs.collect { logs ->
+                    updateCalendarDecorators(logs)
+                    updateStatistics(logs)
+                }
+            }
+        }
 
-                combine(
-                    mainViewModel.currentRoutine,
-                    mainViewModel.allWorkoutPlans,
-                    mainViewModel.allLogs
-                ) { routine, plans, logs ->
-                    Triple(routine, plans, logs)
-                }.collect { (routine, plans, logs) ->
-
-                    allWorkoutPlans = plans
-
-                    // שימוש ב-ThreeTen
-                    val today = LocalDate.now()
-                    val dayOfWeekEnum = today.dayOfWeek.value
-                    val todayCalendarConst = (dayOfWeekEnum % 7) + 1
-
-                    val routineForToday = routine.find { it.dayOfWeek == todayCalendarConst }
-                    routinePlanIdForToday = routineForToday?.assignedPlanId
-                    routinePlanNameForToday = if (routinePlanIdForToday != null) {
-                        plans.find { it.planId == routinePlanIdForToday }?.name
-                    } else {
-                        null
-                    }
-
-                    updateRoutineText(routinePlanNameForToday)
-                    checkAndUpdateWorkoutIndicator(logs) // הפעלנו מחדש
-
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mainViewModel.currentRoutine.collect { routine ->
                     val calendar = Calendar.getInstance()
-                    val todayStart = calendar.apply { set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
-                    val todayEnd = calendar.apply { set(Calendar.HOUR_OF_DAY, 23); set(Calendar.MINUTE, 59); set(Calendar.SECOND, 59); set(Calendar.MILLISECOND, 999) }.timeInMillis
-                    val hasWorkedOutToday = logs.any { it.date in todayStart..todayEnd }
+                    val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
 
-                    if (routinePlanIdForToday != null && !isStartupDialogShown && !hasWorkedOutToday) {
-                        isStartupDialogShown = true
-                        showReadyForWorkoutDialog(routinePlanNameForToday ?: "שם לא ידוע")
-                    }
+                    val routineForToday = routine.find { it.dayOfWeek == dayOfWeek }
+                    routinePlanIdForToday = routineForToday?.assignedPlanId
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mainViewModel.allWorkoutPlans.collect { plans ->
+                    allWorkoutPlans = plans
+                    updateRoutineText()
                 }
             }
         }
     }
 
-    // פונקציית הנקודות חזרה (אבל עדיין לא יודעת את הצבעים הנכונים)
-    private fun checkAndUpdateWorkoutIndicator(logs: List<DailyLog>) {
-        val eventDates = HashSet<CalendarDay>()
-        val defaultZone = ZoneId.systemDefault()
-
-        for (log in logs) {
-            val localDate = Instant.ofEpochMilli(log.date).atZone(defaultZone).toLocalDate()
-            eventDates.add(CalendarDay.from(localDate))
+    private fun updateRoutineText() {
+        routinePlanNameForToday = if (routinePlanIdForToday != null) {
+            allWorkoutPlans.find { it.planId == routinePlanIdForToday }?.name
+        } else {
+            null
         }
 
-        calendarView.removeDecorators() // נקה קודמים
-        if (eventDates.isNotEmpty()) {
-            // כרגע, כל הנקודות יהיו אדומות כברירת מחדל
-            calendarView.addDecorator(EventDecorator(Color.RED, eventDates))
-        }
-        Log.d("MainActivity", "עודכנו ${eventDates.size} נקודות בלוח השנה (כרגע כולן אדומות)")
-    }
-
-
-    private fun updateRoutineText(planName: String?) {
-        if (planName != null) {
-            routineTextView.text = "האימון של היום (לפי השגרה): $planName"
+        if (routinePlanNameForToday != null) {
+            routineTextView.text = routinePlanNameForToday
             btnStartDefaultWorkout.isEnabled = true
         } else {
-            routineTextView.text = "היום יום מנוחה לפי השגרה"
-            btnStartDefaultWorkout.isEnabled = true
+            routineTextView.text = "יום מנוחה 😌"
+            btnStartDefaultWorkout.isEnabled = false
         }
     }
 
-    // הדיאלוגים נשארים זהים (פותחים את מסך האישור)
-    private fun showReadyForWorkoutDialog(planName: String) {
-        AlertDialog.Builder(this)
-            .setTitle("מוכן לאימון?")
-            .setMessage("האם אתה מוכן לאימון של היום?\n($planName)")
-            .setPositiveButton("ברורררררר") { dialog, _ ->
-                if (routinePlanIdForToday == null) {
-                    Toast.makeText(this, "שגיאה: לא נמצא ID לאימון היומי", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val intent = Intent(this, WorkoutConfirmationActivity::class.java)
-                intent.putExtra("PLAN_ID", routinePlanIdForToday)
-                startActivity(intent)
-                dialog.dismiss()
+    private fun updateCalendarDecorators(logs: List<DailyLog>) {
+        val eventsByColor = mutableMapOf<String, HashSet<CalendarDay>>()
+
+        for (log in logs) {
+            if (!log.didWorkout) continue
+
+            val calendar = Calendar.getInstance()
+            calendar.timeInMillis = log.date
+            val calendarDay = CalendarDay.from(
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH) + 1,
+                calendar.get(Calendar.DAY_OF_MONTH)
+            )
+
+            val color = log.feelingColor.lowercase()
+
+            if (!eventsByColor.containsKey(color)) {
+                eventsByColor[color] = HashSet()
             }
-            .setNegativeButton("עדיין לא אח שלי היקר") { dialog, _ ->
-                dialog.dismiss()
+            eventsByColor[color]?.add(calendarDay)
+        }
+
+        calendarView.removeDecorators()
+
+        eventsByColor.forEach { (colorName, dates) ->
+            val colorInt = getColorForFeeling(colorName)
+            calendarView.addDecorator(EventDecorator(colorInt, dates))
+        }
+
+        Log.d("MainActivity", "עודכנו נקודות בלוח השנה בצבעים הנכונים!")
+    }
+
+    private fun getColorForFeeling(feeling: String): Int {
+        return when (feeling.lowercase()) {
+            "red" -> Color.parseColor("#DC3545")
+            "green" -> Color.parseColor("#28A745")
+            "blue" -> Color.parseColor("#007AFF")
+            "dark_purple" -> Color.parseColor("#343A40")
+            "light_purple" -> Color.parseColor("#6F42C1")
+            "orange" -> Color.parseColor("#FD7E14")
+            else -> Color.LTGRAY
+        }
+    }
+
+    private fun updateStatistics(logs: List<DailyLog>) {
+        val calendar = Calendar.getInstance()
+
+        // אימונים השבוע
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val weekStart = calendar.timeInMillis
+
+        calendar.add(Calendar.DAY_OF_YEAR, 7)
+        val weekEnd = calendar.timeInMillis
+
+        val weekWorkouts = logs.count { it.didWorkout && it.date in weekStart..weekEnd }
+        tvWeekWorkoutsCount.text = weekWorkouts.toString()
+
+        // חישוב Streak
+        val sortedLogs = logs.filter { it.didWorkout }.sortedByDescending { it.date }
+        var streak = 0
+        val today = Calendar.getInstance()
+        today.set(Calendar.HOUR_OF_DAY, 0)
+        today.set(Calendar.MINUTE, 0)
+        today.set(Calendar.SECOND, 0)
+        today.set(Calendar.MILLISECOND, 0)
+
+        var currentDate = today.timeInMillis
+
+        for (log in sortedLogs) {
+            val logCalendar = Calendar.getInstance()
+            logCalendar.timeInMillis = log.date
+            logCalendar.set(Calendar.HOUR_OF_DAY, 0)
+            logCalendar.set(Calendar.MINUTE, 0)
+            logCalendar.set(Calendar.SECOND, 0)
+            logCalendar.set(Calendar.MILLISECOND, 0)
+
+            if (logCalendar.timeInMillis == currentDate) {
+                streak++
+                currentDate -= 24 * 60 * 60 * 1000
+            } else if (logCalendar.timeInMillis < currentDate) {
+                break
             }
-            .setCancelable(false)
-            .show()
+        }
+
+        tvStreakCount.text = streak.toString()
     }
 
     private fun showStartWorkoutDialog() {
@@ -230,7 +271,6 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("התחל אימון")
             .setItems(options.toTypedArray()) { dialog, which ->
-                // הקוד עם המספרים אמור לעבוד עכשיו כשהבנייה תקינה
                 when (which) {
                     0 -> {
                         if (dailyPlanAvailable) {
@@ -275,12 +315,10 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    // קלאס הנקודות חזר
     private class EventDecorator(
         private val color: Int,
         dates: Collection<CalendarDay>
     ) : DayViewDecorator {
-
         private val dates: HashSet<CalendarDay> = HashSet(dates)
 
         override fun shouldDecorate(day: CalendarDay): Boolean {
@@ -288,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun decorate(view: DayViewFacade) {
-            view.addSpan(DotSpan(5f, color))
+            view.addSpan(DotSpan(8f, color))
         }
     }
 }

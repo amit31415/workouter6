@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- צבעי לוח שנה במצב חשוך -->
+    <color name="calendar_text_light">#000000</color>
+    <color name="calendar_text_dark">#FFFFFF</color>
+    <color name="calendar_selected">#BB86FC</color>
+</resources>
